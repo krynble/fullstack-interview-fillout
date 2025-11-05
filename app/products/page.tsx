@@ -8,6 +8,7 @@ import SearchBar from '@/components/SearchBar';
 import FilterSidebar from '@/components/FilterSidebar';
 import Pagination from '@/components/Pagination';
 import ExportButton from '@/components/ExportButton';
+import { useDebounce } from '@/hooks/utils';
 
 type ProductWithRelations = Product & {
   brand: Brand;
@@ -33,6 +34,8 @@ export default function ProductsPage() {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedBrand, setSelectedBrand] = useState('');
 
+  const debouncedSearch = useDebounce(search, 500);
+
   // Fetch filters
   const { data: filters } = useQuery<FiltersResponse>({
     queryKey: ['filters'],
@@ -54,12 +57,12 @@ export default function ProductsPage() {
   // Fetch products
   const { data, isLoading } = useQuery<ProductsResponse>({
     //These are the keys that will trigger a re-fetch
-    queryKey: ['products', page, search, selectedCategory, selectedBrand],
+    queryKey: ['products', page, debouncedSearch, selectedCategory, selectedBrand],
     queryFn: async () => {
       const params = new URLSearchParams({
         page: page.toString(),
         limit: '50',
-        ...(search && { search }),
+        ...(debouncedSearch && { search: debouncedSearch }),
         ...(selectedCategory && { category: selectedCategory }),
         ...(selectedBrand && { brand: selectedBrand }),
       });
