@@ -3,11 +3,10 @@ import { prisma } from '@/lib/prisma';
 
 export async function GET() {
   try {
-    const products = await prisma.product.findMany();
-    
-    
-    return NextResponse.json({ 
-      count: products.length,
+    const count = await prisma.product.count();
+
+    return NextResponse.json({
+      count,
     });
   } catch (error) {
     console.error('Error counting products:', error);
