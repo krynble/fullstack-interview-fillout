@@ -42,8 +42,13 @@ function ProductGrid({ products, loading = false, onAddToCart }: ProductGridProp
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} />
+      {products.map((product, index) => (
+        <ProductCard
+          key={product.id}
+          product={product}
+          onAddToCart={onAddToCart}
+          index={index}
+        />
       ))}
     </div>
   );

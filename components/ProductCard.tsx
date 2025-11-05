@@ -17,24 +17,39 @@ type ProductWithRelations = Product & {
 interface ProductCardProps {
   product: ProductWithRelations;
   onAddToCart: (productId: string) => void;
+  index?: number;
 }
 
-function ProductCard({ product, onAddToCart }: ProductCardProps) {
+function ProductCard({ product, onAddToCart, index }: ProductCardProps) {
   const [shippingEstimate, setShippingEstimate] = useState<number | null>(null);
   const [_isLoadingShipping, setIsLoadingShipping] = useState(true);
 
+  const isPriorityImage = typeof index === 'number' && index < 12;
+
   useEffect(() => {
     setIsLoadingShipping(true);
-    fetch(`/api/shipping-estimate/${product.id}`)
-      .then((r) => r.json())
-      .then((data) => {
-        setShippingEstimate(data.days);
-        setIsLoadingShipping(false);
-      })
-      .catch((error) => {
-        console.error('Error fetching shipping estimate:', error);
-        setIsLoadingShipping(false);
-      });
+    // Delay the shipping estimate fetch slightly so images (and other critical resources)
+    // can start loading first and avoid network contention.
+    const controller = new AbortController();
+    const delayMs = 120; // small delay to let images start loading (tuneable)
+    const timer = setTimeout(() => {
+      fetch(`/api/shipping-estimate/${product.id}`, { signal: controller.signal })
+        .then((r) => r.json())
+        .then((data) => {
+          setShippingEstimate(data.days);
+          setIsLoadingShipping(false);
+        })
+        .catch((error) => {
+          if ((error as any)?.name === 'AbortError') return;
+          console.error('Error fetching shipping estimate:', error);
+          setIsLoadingShipping(false);
+        });
+    }, delayMs);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [product.id]);
 
   return (
@@ -45,6 +60,7 @@ function ProductCard({ product, onAddToCart }: ProductCardProps) {
           alt={product.name}
           fill
           className="object-cover rounded-t-lg"
+          loading={isPriorityImage ? 'eager' : 'lazy'}
         />
       </div>
 
