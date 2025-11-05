@@ -21,7 +21,7 @@ interface ProductCardProps {
 
 function ProductCard({ product, onAddToCart }: ProductCardProps) {
   const [shippingEstimate, setShippingEstimate] = useState<number | null>(null);
-  const [isLoadingShipping, setIsLoadingShipping] = useState(true);
+  const [_isLoadingShipping, setIsLoadingShipping] = useState(true);
 
   useEffect(() => {
     setIsLoadingShipping(true);
@@ -37,10 +37,6 @@ function ProductCard({ product, onAddToCart }: ProductCardProps) {
       });
   }, [product.id]);
 
-  // Don't render the product until shipping estimate is loaded
-  if (isLoadingShipping) {
-    return null;
-  }
   return (
     <Card className="h-full flex flex-col hover:shadow-lg transition-shadow">
       <div className="relative w-full h-48">
@@ -79,7 +75,9 @@ function ProductCard({ product, onAddToCart }: ProductCardProps) {
               ? `Only ${product.inventory} left`
               : 'In Stock'}
           </span>
-
+          {shippingEstimate === null && (
+            <span className="text-xs text-gray-600">Calculating...</span>
+          )}
           {shippingEstimate !== null && (
             <span className="text-xs text-gray-600">Ships in {shippingEstimate} days</span>
           )}
