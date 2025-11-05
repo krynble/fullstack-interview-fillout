@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { Product, Brand, Category } from '@prisma/client';
 import { formatPrice } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,11 @@ interface CartItemProps {
 }
 
 function CartItem({ item, onUpdateQuantity, onRemove }: CartItemProps) {
-  const recommendations = getRecommendations(item.product);
+  // Memoize recommendations so they are not re-fetched on quantity changes
+  const recommendations = useMemo(
+    () => getRecommendations(item.product),
+    [item.product]
+  );
 
   return (
     <div className="border rounded-lg p-4 mb-3 bg-white">
